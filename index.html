@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>A family book</title>
+<style>:root{color-scheme:light dark}body{font:20px/1.5 Georgia,serif;max-width:32em;margin:22vh auto;padding:0 24px}</style></head><body><p id="m" role="status">Opening the book…</p><noscript>This page needs JavaScript.</noscript>
+<script>(async()=>{
+const say=t=>{document.getElementById('m').textContent=t},P=["10", "56", "84", "120", "149", "182", "209", "221"];
+let h=location.hash.slice(1),at='',k='';if(h.startsWith('k=')){[k,at='']=h.slice(2).split('~')}else at=h;
+try{if(k)localStorage.setItem('familybook',k);else k=localStorage.getItem('familybook')||''}catch(e){}
+if(!k)return say('This is a private family book. To open it, use the full link you were sent.');
+const n=+(new URLSearchParams(location.search).get('p')||0);if(!P[n])return say('There is no such page.');
+const tries=async(u)=>{for(let i=0;;i++){try{const r=await fetch(u);if(!r.ok)throw Error(r.status);return await r.arrayBuffer()}catch(e){if(i>2)throw e;await new Promise(z=>setTimeout(z,800*(i+1)))}}};
+let K;try{K=await crypto.subtle.importKey('raw',Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])}catch(e){return say('Part of the link is missing. Please open the full link you were sent.')}
+const get=async(id,p)=>{const b=await tries('d/'+id+'.bin');return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:new TextEncoder().encode(p)},K,b.slice(12))};
+let html;try{html=new TextDecoder().decode(await get(P[n],'page'+n))}catch(e){return say(e.name==='OperationError'?'The link is not complete. Please open the full link you were sent.':'The page could not be loaded. Please check the connection and try again.')}
+window.__share={at:decodeURIComponent(at),pic:async m=>{try{m.src=URL.createObjectURL(new Blob([await get(m.dataset.s,m.dataset.p)],{type:'image/jpeg'}))}catch(e){}}};
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#k='))location.reload()});
+// Swap the page in without document.write, which crashed Chromium after a few pages.
+const D=new DOMParser().parseFromString(html,'text/html');D.documentElement.lang&&(document.documentElement.lang=D.documentElement.lang);
+document.head.replaceWith(document.adoptNode(D.head));document.body.replaceWith(document.adoptNode(D.body));
+for(const s of document.querySelectorAll('script')){const e=document.createElement('script');e.textContent=s.textContent;s.replaceWith(e)}
+})()</script></body></html>
